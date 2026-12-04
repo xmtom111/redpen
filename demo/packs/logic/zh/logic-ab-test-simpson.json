@@ -1,4 +1,6 @@
 {
+  "situation": "结账页要上线，选哪版？",
+  "stakes": "上线选错，手机和电脑两边都可能少接订单。",
   "schema_version": 2,
   "id": "logic-ab-test-simpson",
   "domain": "logic",

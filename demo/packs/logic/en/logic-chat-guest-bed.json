@@ -1,4 +1,6 @@
 {
+  "situation": "Will the bigger bed fit the room?",
+  "stakes": "Pick the bed on that estimate and you'll have less room to get into the closet than you planned.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

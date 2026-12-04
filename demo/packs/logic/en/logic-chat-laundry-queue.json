@@ -1,4 +1,6 @@
 {
+  "situation": "Can the laundry be done before you leave?",
+  "stakes": "Cross laundry off the list and you'll come home to two loads you could already have finished.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

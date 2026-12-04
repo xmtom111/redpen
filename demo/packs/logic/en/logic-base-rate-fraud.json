@@ -1,4 +1,6 @@
 {
+  "situation": "Your card just got declined",
+  "stakes": "Freeze on that alert alone and ordinary purchases get blocked.",
   "schema_version": 2,
   "id": "logic-base-rate-fraud",
   "domain": "logic",

@@ -1,4 +1,6 @@
 {
+  "situation": "周日出车库，要付多少？",
+  "stakes": "误判这笔停车费，就得在缴费机前为一笔算对的账耗时间。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

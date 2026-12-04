@@ -1,4 +1,6 @@
 {
+  "situation": "Can you finish before book club?",
+  "stakes": "Question that reading plan and you could set aside an extra evening you don't need.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

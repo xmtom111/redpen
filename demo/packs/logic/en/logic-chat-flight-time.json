@@ -1,4 +1,6 @@
 {
+  "situation": "How many movies should you download for the flight?",
+  "stakes": "Plan around that flight time and you'll use phone storage for movies you won't have time to watch.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

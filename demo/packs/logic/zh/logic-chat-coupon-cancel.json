@@ -1,4 +1,6 @@
 {
+  "situation": "到收银台，到底付多少？",
+  "stakes": "错判这笔账，可能为了本来就对得上的款把结账拖住。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

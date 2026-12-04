@@ -1,4 +1,6 @@
 {
+  "situation": "读书会之前，能看完吗？",
+  "stakes": "错判这份进度，你可能白腾出一个晚上赶阅读。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

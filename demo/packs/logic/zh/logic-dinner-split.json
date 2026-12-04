@@ -1,4 +1,6 @@
 {
+  "situation": "演出和晚饭，账能结了吗？",
+  "stakes": "就这么结清，垫门票的朋友还有钱没收回来。",
   "schema_version": 2,
   "id": "logic-dinner-split",
   "domain": "logic",

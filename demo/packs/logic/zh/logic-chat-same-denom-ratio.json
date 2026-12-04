@@ -1,4 +1,6 @@
 {
+  "situation": "店里的超时单，能看出什么？",
+  "stakes": "误划这笔统计，店里可能白翻一遍天气记录，才能重答超时单已经回答的问题。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

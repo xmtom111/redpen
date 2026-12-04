@@ -1,4 +1,6 @@
 {
+  "situation": "出门前，衣服来得及洗烘吗？",
+  "stakes": "要是以为来不及，两桶本可洗烘完的衣服就得留到回家。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

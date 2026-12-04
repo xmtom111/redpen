@@ -1,4 +1,6 @@
 {
+  "situation": "这笔保洁预算能撑到年底吗？",
+  "stakes": "照这个数留钱，年底还得补两次保洁费。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

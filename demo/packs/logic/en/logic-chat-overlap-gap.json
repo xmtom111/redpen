@@ -1,4 +1,6 @@
 {
+  "situation": "Which club has more people to call?",
+  "stakes": "Reject the comparison and you could spend the evening cross-checking two guest lists for a gap you already know.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

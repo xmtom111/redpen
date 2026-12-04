@@ -1,4 +1,6 @@
 {
+  "situation": "两杯倒来倒去，最后各混进多少？",
+  "stakes": "误判这份比较，可能为不存在的差别倒掉两杯重做。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

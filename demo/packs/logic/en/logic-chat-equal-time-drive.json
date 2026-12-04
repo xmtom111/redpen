@@ -1,4 +1,6 @@
 {
+  "situation": "What mileage goes in the trip log?",
+  "stakes": "Throw out this estimate and you could log the wrong mileage for the trip.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

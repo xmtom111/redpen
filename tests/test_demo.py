@@ -636,7 +636,7 @@ class ServerAndExportTest(unittest.TestCase):
         self.assertEqual(status, 200)
         text = page.decode("utf-8")
         self.assertIn("zh-Hans", text)
-        self.assertIn("这段话站得住脚吗？", text)
+        self.assertIn("RedPen · 今日案头", text)
         for marker in SECRET_MARKERS:
             self.assertNotIn(marker, text)
         status, direct = self.request("GET", "/zh")

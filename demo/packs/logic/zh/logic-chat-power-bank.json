@@ -1,4 +1,6 @@
 {
+  "situation": "长途飞行，这个充电宝够用吗？",
+  "stakes": "误判这份估算，你可能为了本来够用的电量多背一个充电宝。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

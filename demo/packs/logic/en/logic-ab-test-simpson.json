@@ -1,4 +1,6 @@
 {
+  "situation": "Which checkout goes live?",
+  "stakes": "Ship the wrong checkout and you can lose customers on phones and desktops alike.",
   "schema_version": 2,
   "id": "logic-ab-test-simpson",
   "domain": "logic",

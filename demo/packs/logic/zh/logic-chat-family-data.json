@@ -1,4 +1,6 @@
 {
+  "situation": "现在下载，还是等下个月？",
+  "stakes": "信了这句提醒，本来现在就能下的文件要白等到下个月。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "这趟回家的里程怎么记？",
+  "stakes": "把这个估算推翻，反倒可能把这趟的里程记错。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "促销单要印了，这个价能挂吗？",
+  "stakes": "照这个价印出去，每卖一件外套就亏一件。",
   "schema_version": 2,
   "id": "logic-clearance-markup",
   "domain": "logic",

@@ -1,4 +1,6 @@
 {
+  "situation": "Should you buy the café pass?",
+  "stakes": "Buy the pass on that estimate and you could pay more for the same coffees.",
   "schema_version": 2,
   "id": "logic-coffee-pass",
   "domain": "logic",

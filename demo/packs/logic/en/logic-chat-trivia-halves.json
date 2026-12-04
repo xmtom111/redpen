@@ -1,4 +1,6 @@
 {
+  "situation": "What goes on the final score sheet?",
+  "stakes": "Reject that result and you could record the wrong score for the whole match.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "团课挤不挤，课表要改吗？",
+  "stakes": "照旧排课，会员可能还得花钱挤在满员的教室里。",
   "schema_version": 2,
   "id": "logic-studio-average",
   "domain": "logic",

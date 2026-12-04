@@ -1,4 +1,6 @@
 {
+  "situation": "What will the till actually charge?",
+  "stakes": "Reject this total and you could hold up checkout over a bill that already balances.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

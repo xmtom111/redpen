@@ -1,4 +1,6 @@
 {
+  "situation": "Download now or wait till next month?",
+  "stakes": "Trust that warning and you'll put off a download your plan can already cover.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

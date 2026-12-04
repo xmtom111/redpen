@@ -720,6 +720,7 @@
       clean_steps: key.clean_steps.slice(),
       clean_final_answer: key.clean_final_answer,
       explanation: key.explanation || "",
+      stakes: key.stakes || "",
       errors,
       false_alarm_details: (grade.false_alarms || []).slice(),
       bounty_details: (grade.bounties || []).slice(),

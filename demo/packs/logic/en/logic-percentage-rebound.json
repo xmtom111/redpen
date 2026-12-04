@@ -1,4 +1,6 @@
 {
+  "situation": "Before you sign the new salary letter",
+  "stakes": "Sign on that reading and you'll accept a lower annual salary than you think.",
   "schema_version": 2,
   "id": "logic-percentage-rebound",
   "domain": "logic",

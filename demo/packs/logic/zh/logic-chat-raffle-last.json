@@ -1,4 +1,6 @@
 {
+  "situation": "年会抽奖，轮到你了",
+  "stakes": "要是小看了这轮的机会，你可能把更有希望抽中红包的一手让给别人。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

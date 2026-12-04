@@ -1,4 +1,6 @@
 {
+  "situation": "Your turn to draw",
+  "stakes": "Write off those odds and you might give away your turn just as the prize is more likely to land in your hands.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

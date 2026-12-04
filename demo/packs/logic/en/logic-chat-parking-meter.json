@@ -1,4 +1,6 @@
 {
+  "situation": "What will the garage charge on Sunday?",
+  "stakes": "Dispute this bill and you'll spend time at the kiosk contesting a valid charge.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

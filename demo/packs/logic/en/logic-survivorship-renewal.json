@@ -1,4 +1,6 @@
 {
+  "situation": "Is the redesign ready for everyone?",
+  "stakes": "Roll it out on that feedback and you could lose more users for the same reasons people already left.",
   "schema_version": 2,
   "id": "logic-survivorship-renewal",
   "domain": "logic",
