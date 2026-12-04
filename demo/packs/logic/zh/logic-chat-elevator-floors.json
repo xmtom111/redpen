@@ -1,4 +1,6 @@
 {
+  "situation": "搬家师傅几点到门口？",
+  "stakes": "照这个时间开门，你还得干等，师傅还在楼梯上抬沙发。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

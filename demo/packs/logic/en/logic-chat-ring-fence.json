@@ -1,4 +1,6 @@
 {
+  "situation": "How many stakes for the patio lights?",
+  "stakes": "Reject this count and you could buy an extra stake the lights don't need.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

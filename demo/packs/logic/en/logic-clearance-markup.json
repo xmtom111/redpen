@@ -1,4 +1,6 @@
 {
+  "situation": "The sale flyer is about to go to print",
+  "stakes": "Print that flyer and every jacket sold at the advertised price loses money.",
   "schema_version": 2,
   "id": "logic-clearance-markup",
   "domain": "logic",

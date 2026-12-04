@@ -1,4 +1,6 @@
 {
+  "situation": "自行车道试行满一年，该怎么看？",
+  "stakes": "误划这份结论，市里就可能把一年能用的观测白搁在一边。",
   "schema_version": 2,
   "id": "logic-clean-bike-pilot",
   "domain": "logic",

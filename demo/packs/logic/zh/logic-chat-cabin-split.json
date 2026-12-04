@@ -1,4 +1,6 @@
 {
+  "situation": "民宿群准备结账了",
+  "stakes": "就这么结清，小美就替别人多垫了一份菜钱。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

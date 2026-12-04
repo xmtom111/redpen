@@ -1,4 +1,6 @@
 {
+  "situation": "这份薪资通知，要签吗？",
+  "stakes": "照这个理解签字，你拿到的年薪会比以为的少。",
   "schema_version": 2,
   "id": "logic-percentage-rebound",
   "domain": "logic",

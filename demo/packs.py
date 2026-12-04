@@ -138,6 +138,9 @@ def validate_pack_puzzle(raw: dict) -> None:
         raise ValueError("'estimated_seconds' must be an integer 15-600")
     if "opener" in raw and not isinstance(raw["opener"], bool):
         raise ValueError("'opener' must be a boolean if present")
+    for field in ("situation", "stakes"):
+        if field in raw and (not isinstance(raw[field], str) or not raw[field].strip()):
+            raise ValueError(f"'{field}' must be a non-empty string if present")
     segments = raw.get("segments")
     if not isinstance(segments, list) or not 3 <= len(segments) <= 30:
         raise ValueError("'segments' must be a list of 3-30 objects")
@@ -231,6 +234,8 @@ def normalize_v2_puzzle(raw: dict, pack_id: str) -> dict:
         "checks": list(raw.get("checks") or []),
         "reference_check": raw.get("reference_check") or "none",
     }
+    if raw.get("stakes"):
+        key["stakes"] = raw["stakes"]
     if raw.get("explanation"):
         key["explanation"] = raw["explanation"]
     light_choices = build_light_choices(
@@ -248,6 +253,7 @@ def normalize_v2_puzzle(raw: dict, pack_id: str) -> dict:
         "code_language": raw.get("code_language") or "",
         "estimated_seconds": raw["estimated_seconds"],
         "title": raw["title"],
+        "situation": raw.get("situation", ""),
         "problem": raw["prompt"],
         "segments": segments,
         "steps": steps,

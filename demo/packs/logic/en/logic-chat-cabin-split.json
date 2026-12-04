@@ -1,4 +1,6 @@
 {
+  "situation": "Before the cabin chat settles up",
+  "stakes": "Close the tab here and Mia ends up covering a share of groceries she never got back.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

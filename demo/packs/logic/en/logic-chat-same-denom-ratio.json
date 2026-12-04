@@ -1,4 +1,6 @@
 {
+  "situation": "What do the late delivery slips tell the shop?",
+  "stakes": "Reject this tally and the shop could waste time pulling weather records to answer a question the late slips already settle.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

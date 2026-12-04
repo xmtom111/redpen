@@ -1,4 +1,6 @@
 {
+  "situation": "Will that power bank last the flight?",
+  "stakes": "Reject the estimate and you might pack extra weight for a flight your current battery already covers.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

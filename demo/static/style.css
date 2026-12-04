@@ -311,6 +311,31 @@ mjx-container,
   font-size: 14px;
   line-height: 1.55;
 }
+.situational .judge-question {
+  padding-block: 14px;
+}
+.situational .judge-q {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.situational .judge-sub {
+  min-height: 0;
+  margin-top: 6px;
+}
+.review-notice,
+.review-result,
+.docket-blind-spot {
+  margin: 8px 0 0;
+  font-size: .875rem;
+}
+.review-result,
+.docket-blind-spot {
+  color: var(--muted);
+}
+.docket-blind-spot {
+  font-weight: 700;
+}
 .judge-evidence {
   min-width: 0;
 }
@@ -1513,6 +1538,9 @@ dialog::backdrop {
   }
   .judge-q {
     font-size: clamp(26px, 3.05vw, 40px);
+  }
+  .situational .judge-q {
+    font-size: 2rem;
   }
   .judge-sub {
     margin-top: 12px;

@@ -126,6 +126,10 @@ class PackAndExportTest(unittest.TestCase):
                     for item in data["worksheets"]:
                         secret = json.loads((prefix / "secrets" / f"{item['id']}.json").read_text(encoding="utf-8"))
                         self.assertEqual(item["commitment"], redpen.commitment(secret["key"]))
+                        self.assertNotIn("stakes", item)
+                        if pack["id"] == "logic":
+                            self.assertTrue(item["situation"].strip())
+                            self.assertTrue(secret["key"]["stakes"].strip())
                 self.assertGreaterEqual(total, 26)
 
     def test_server_pack_endpoints_and_light_mode_submit(self):
@@ -248,6 +252,7 @@ class LightGradingAndDailyTest(unittest.TestCase):
         script = r"""
 const assert = require('assert/strict');
 const fs = require('fs');
+const { createHash } = require('node:crypto');
 const Daily = require('./demo/static/daily.js');
 const { enCards, zhCards } = JSON.parse(fs.readFileSync(0, 'utf8'));
 
@@ -262,6 +267,9 @@ assert.deepEqual(d1.map(x => x.domain), ['logic', 'logic', 'logic']);
 // 2. The shipped bank rotates fairly within each pool, with no adjacent-day overlap.
 const days = Array.from({length: 730}, (_, i) => new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10));
 const counts = [0, 0, 0, 0];
+const cleanSlots = new Set();
+const doubleCleanSlots = new Set();
+const drawn = [];
 const planted = enCards.filter(x => x.domain === 'logic' && x.level !== 0).map(x => x.id).sort();
 const preferred = enCards.filter(x => x.domain === 'logic' && x.daily_priority).map(x => x.id).sort();
 const seen = new Map();
@@ -270,15 +278,23 @@ for (const date of days) {
   const row = Daily.selectDaily(enCards, date);
   assert.deepEqual(row.map(x => x.id), Daily.selectDaily(zhCards, date).map(x => x.id));
   assert.equal(row.length, 3);
-  assert.equal(row[0].opener, true);
+  drawn.push(row.map(x => x.id).sort().join(','));
   assert.equal(new Set(row.map(x => x.id)).size, 3);
   assert.ok(row.every(x => x.domain === 'logic' && !previous.has(x.id)));
   previous = new Set(row.map(x => x.id));
   const clean = row.filter(x => x.level === 0);
+  const slots = clean.map(item => row.indexOf(item));
+  if (clean.length === 1) cleanSlots.add(slots[0]);
+  if (clean.length === 2) doubleCleanSlots.add(slots.join(','));
   assert.ok(clean.every(x => preferred.includes(x.id)));
   counts[clean.length]++;
   for (const item of row) seen.set(item.id, (seen.get(item.id) || 0) + 1);
 }
+// Unordered draws from the shipped selector before changing the presentation order.
+assert.equal(createHash('sha256').update(drawn.join('\n')).digest('hex'),
+  '66675a68a1cb91d31556740940d9b0b3631afb6fe43d76047a55ce41c680699c');
+assert.equal(cleanSlots.size, 3);
+assert.equal(doubleCleanSlots.size, 3);
 assert.ok(counts[0] / days.length > 0.45 && counts[0] / days.length < 0.60, counts);
 assert.ok(counts[1] / days.length > 0.32 && counts[1] / days.length < 0.50, counts);
 assert.ok(counts[2] / days.length > 0.02 && counts[2] / days.length < 0.11, counts);
@@ -314,6 +330,21 @@ assert.equal(Daily.currentStreak(Daily.loadState('en', store), '2026-11-23'), 0)
 
 // 5. Spoiler-free Wordle share card in EN & ZH (no step numbers or flaw details).
 const stEn = Daily.loadState('en', store);
+assert.equal(stEn.completedDays, 2);
+const legacy = JSON.parse(store.getItem('redpen:daily:en'));
+delete legacy.completedDays;
+store.setItem('redpen:daily:en', JSON.stringify(legacy));
+assert.equal(Daily.loadState('en', store).completedDays, 2);
+Daily.recordDailyResult('en', '2026-11-21', ids2, ids2[0], { found: 1 }, store);
+assert.equal(Daily.loadState('en', store).completedDays, 2);
+assert.equal(Daily.loadState('zh', store).completedDays, 0);
+const review = Daily.reviewCode('en', '2026-11-21', [{ found: 1 }, { planted: 1 }, {}]);
+assert.equal(review.length, 8);
+assert.deepEqual(Daily.readReviewCode('RedPen\n' + review, 'en', '2026-11-21'),
+  ['Sharp catch', 'Let it slip', 'Saw through the bait']);
+assert.equal(Daily.readReviewCode(review, 'zh', '2026-11-21'), null);
+assert.equal(Daily.readReviewCode(review, 'en', '2026-11-22'), null);
+assert.equal(Daily.readReviewCode(review.slice(0, -2) + 'ZZ', 'en', '2026-11-21'), null);
 const cardEn = Daily.formatShareCard({
   locale: 'en', dateStr: '2026-11-21', dailyItems: d2,
   dayResults: stEn.days['2026-11-21'].results, streak: 2,
@@ -357,8 +388,8 @@ class PlayFeelExportTest(unittest.TestCase):
             zh_index = (dest / "zh" / "index.html").read_text(encoding="utf-8")
             self.assertNotIn("Worksheets can contain planted flaws", en_index)
             self.assertNotIn("请以批改复盘为准", zh_index)
-            self.assertIn("Does this hold up?", en_index)
-            self.assertIn("这段话站得住脚吗？", zh_index)
+            self.assertIn("RedPen — Daily case file", en_index)
+            self.assertIn("RedPen · 今日案头", zh_index)
 
             for prefix in (dest, dest / "zh"):
                 app_js = (prefix / "app.js").read_text(encoding="utf-8")

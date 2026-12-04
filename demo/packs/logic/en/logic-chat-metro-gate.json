@@ -1,4 +1,6 @@
 {
+  "situation": "What does that metro charge tell you?",
+  "stakes": "Dismiss this deduction and you could spend time chasing down an entry window the charge already establishes.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

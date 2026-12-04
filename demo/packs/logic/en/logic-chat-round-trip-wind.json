@@ -1,4 +1,6 @@
 {
+  "situation": "Can you ride out and be back for dinner?",
+  "stakes": "Promise that return time and you'll leave everyone waiting at the table.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

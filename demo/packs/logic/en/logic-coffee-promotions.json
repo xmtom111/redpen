@@ -1,4 +1,6 @@
 {
+  "situation": "Should the office buy new espresso machines?",
+  "stakes": "Approve that purchase and you could spend the equipment budget without improving anyone's promotion prospects.",
   "schema_version": 2,
   "id": "logic-coffee-promotions",
   "domain": "logic",

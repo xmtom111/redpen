@@ -1,4 +1,6 @@
 {
+  "situation": "When should dinner go on?",
+  "stakes": "Second-guess the schedule and dinner could be ready too early and cool before anyone sits down.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

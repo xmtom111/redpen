@@ -1,4 +1,6 @@
 {
+  "situation": "登机前，要下几部电影？",
+  "stakes": "照这个时长下载，多占了手机空间，落地前还看不完。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

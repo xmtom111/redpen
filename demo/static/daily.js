@@ -127,8 +127,12 @@
       }
       previous = used;
     }
-    return shuffleDeterministic(picked, `${DAILY_SEED}:order:${dayIdx}`)
-      .sort((a, b) => Number(!!b.opener) - Number(!!a.opener));
+    const deck = shuffleDeterministic(picked, `${DAILY_SEED}:feel:${dayIdx}`);
+    const pace = (item) => item.opener ? 0 : item.estimated_seconds >= 70 ? 2 : 1;
+    const paced = deck.filter((item) => planted.includes(item))
+      .sort((a, b) => pace(a) - pace(b));
+    let nextPlanted = 0;
+    return deck.map((item) => planted.includes(item) ? paced[nextPlanted++] : item);
   }
 
   function storageKey(locale) {
@@ -136,7 +140,7 @@
   }
 
   function emptyState() {
-    return { streak: 0, bestStreak: 0, lastCompletedDate: null, days: {} };
+    return { streak: 0, bestStreak: 0, lastCompletedDate: null, completedDays: 0, days: {} };
   }
 
   function loadState(locale, storage) {
@@ -145,11 +149,14 @@
     try {
       const raw = JSON.parse(store.getItem(storageKey(locale)) || "null");
       if (!raw || typeof raw !== "object") return emptyState();
+      const days = raw.days && typeof raw.days === "object" ? raw.days : {};
       return {
         streak: Number(raw.streak) || 0,
         bestStreak: Number(raw.bestStreak) || 0,
         lastCompletedDate: raw.lastCompletedDate || null,
-        days: raw.days && typeof raw.days === "object" ? raw.days : {},
+        completedDays: Math.max(Number(raw.completedDays) || 0,
+          Object.values(days).filter((day) => day?.completedAt).length),
+        days,
       };
     } catch (_) {
       return emptyState();
@@ -186,7 +193,10 @@
     };
     const allDone = dailyIds.length > 0 && dailyIds.every((id) => !!day.results[id]);
     if (allDone) {
-      day.completedAt ||= new Date().toISOString();
+      if (!day.completedAt) {
+        day.completedAt = new Date().toISOString();
+        state.completedDays += 1;
+      }
       if (state.lastCompletedDate !== dateStr) {
         if (state.lastCompletedDate === prevDateStr(dateStr)) {
           state.streak = (state.streak || 0) + 1;
@@ -224,6 +234,30 @@
     zh: { caught: "一针见血", missed: "放虎归山", alarm: "冤假错案", held: "没上钩", revealed: "已摊牌" },
     en: { caught: "Sharp catch", missed: "Let it slip", alarm: "False alarm", held: "Saw through the bait", revealed: "Revealed" },
   };
+  const reviewVerdicts = ["caught", "missed", "alarm", "held", "revealed"];
+
+  function reviewCode(locale, dateStr, results) {
+    const day = (parseDateUtc(dateStr) - EPOCH_UTC) / DAY_MS;
+    const verdicts = results.map((result) => reviewVerdicts.indexOf(verdictOf(result)));
+    if (day < 0 || day >= 36 ** 3 || verdicts.length !== 3 || verdicts.includes(-1)) return "";
+    const packed = verdicts.reduce((value, verdict) => value * reviewVerdicts.length + verdict, 0);
+    return `RP${locale === "zh" ? "Z" : "E"}${day.toString(36).padStart(3, "0")}${packed.toString(36).padStart(2, "0")}`.toUpperCase();
+  }
+
+  function readReviewCode(value, locale, dateStr) {
+    const code = /\bRP([EZ])([0-9A-Z]{3})([0-9A-Z]{2})\b/i.exec(value || "");
+    if (!code || code[1].toUpperCase() !== (locale === "zh" ? "Z" : "E")) return null;
+    if (EPOCH_UTC + parseInt(code[2], 36) * DAY_MS !== parseDateUtc(dateStr)) return null;
+    let packed = parseInt(code[3], 36);
+    const base = reviewVerdicts.length;
+    if (packed >= base ** 3) return null;
+    const labels = [];
+    for (let slot = 0; slot < 3; slot += 1) {
+      labels.unshift(stamps[locale][reviewVerdicts[packed % base]]);
+      packed = Math.floor(packed / base);
+    }
+    return labels;
+  }
 
   function verdictOf(result) {
     if (!result) return null;
@@ -332,6 +366,8 @@
     currentStreak,
     formatDuration,
     verdictOf,
+    reviewCode,
+    readReviewCode,
     stampLabel,
     docketLine,
     formatShareCard,

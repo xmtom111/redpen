@@ -1,4 +1,6 @@
 {
+  "situation": "两份小区群名单，怎么比？",
+  "stakes": "错判这份比较，你可能得多花一晚上对名单，重算一个已有的差数。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

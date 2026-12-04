@@ -19,12 +19,17 @@
       streak: (n) => `${n}-day streak`,
       dailyTitle: (num) => `RedPen #${num}`,
       copyDaily: "Copy text",
+      copyReview: "Copy second-look link",
+      reviewNotice: "Someone sent this for a second look.",
+      reviewResult: (stamp) => `Their verdict · ${stamp}`,
+      blindSpot: "Blind spot",
+      crowdLine: "Same case, different reads.",
       copySingle: "Copy text",
       saveImage: "Save image",
       savedImage: "Image saved.",
       copied: "Copied.",
       shared: "Shared.",
-      copyFallback: "Copy this docket:",
+      copyFallback: "Copy the text below.",
       judgeQ: "Does this hold up?",
       judgeSub: "Tap a shaky line, or clear it as solid.",
       stuck: "Stuck?",
@@ -133,12 +138,17 @@
       streak: (n) => `连续 ${n} 天`,
       dailyTitle: (num) => `RedPen #${num}`,
       copyDaily: "复制战绩文本",
+      copyReview: "复制同审链接",
+      reviewNotice: "对方递来同审。",
+      reviewResult: (stamp) => `对方这张 · ${stamp}`,
+      blindSpot: "眼力盲区",
+      crowdLine: "同一份卷，各有各的看法。",
       copySingle: "复制战绩文本",
       saveImage: "保存图片",
       savedImage: "图片已保存。",
       copied: "已复制。",
       shared: "已分享。",
-      copyFallback: "请复制以下审结单：",
+      copyFallback: "可手动复制下方文字。",
       judgeQ: "这段话站得住脚吗？",
       judgeSub: "觉得不对就用红笔点那一句；若没漏洞也可以直接放行",
       stuck: "卡了？",
@@ -268,6 +278,7 @@
     worksheets: [],
     byId: new Map(),
     dateStr: RedPenDaily.todayDateStr(),
+    review: null,
     daily: [],
     view: "play", // "play" | "packs" | "workshop"
     packFilter: "all",
@@ -542,6 +553,33 @@
     state.byId = new Map();
     for (const w of state.worksheets) state.byId.set(w.id, w);
     state.daily = RedPenDaily.selectDaily(state.worksheets, state.dateStr, 3);
+    const query = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.slice(1));
+    state.review = readReview(query.get("review")) || readReview(hash.get("review"));
+  }
+
+  function readReview(value) {
+    return state.daily.length === 3 ? RedPenDaily.readReviewCode(value, locale, state.dateStr) : null;
+  }
+
+  function attachReview(value) {
+    if (state.review) return;
+    const review = readReview(value);
+    if (!review) return;
+    state.review = review;
+    if (state.view === "play" && dailyIds().includes(state.round?.worksheet_id)) render();
+  }
+
+  async function listenForReview() {
+    if (state.review) return;
+    document.addEventListener("paste", (event) => {
+      if (event.target.closest?.("input, textarea, [contenteditable]")) return;
+      attachReview(event.clipboardData?.getData("text/plain"));
+    });
+    try {
+      const permission = await navigator.permissions?.query({ name: "clipboard-read" });
+      if (permission?.state === "granted") attachReview(await navigator.clipboard.readText());
+    } catch (_) { /* Clipboard access varies by browser. */ }
   }
 
   async function boot() {
@@ -638,7 +676,7 @@
     }
 
     // First-screen instant play: immediately load today's first unfinished Daily puzzle (or next warmup).
-    const first = pickDefaultPuzzle();
+    const first = state.review ? state.daily[0] : pickDefaultPuzzle();
     if (first) {
       await startEntry(first, false, false);
     } else {
@@ -1153,9 +1191,12 @@
             <span>${esc(d.dateStr)}</span>
           </div>
           <ul class="docket-rows">${rowsHtml}</ul>
+          ${dailyState().completedDays >= 3 ? `<p class="docket-blind-spot">${esc(text.blindSpot)}</p>` : ""}
           <p class="docket-verdict">${esc(d.verdict)}</p>
+          <p class="docket-meta">${esc(text.crowdLine)}</p>
           <p class="docket-meta">${esc(metaParts.join(" · "))}</p>
           <div class="docket-actions">
+            ${state.daily.length === 3 ? `<button type="button" class="btn secondary small" data-copy-review>${esc(text.copyReview)}</button>` : ""}
             <button type="button" class="btn secondary small" data-share-daily="1">${esc(text.copyDaily)}</button>
             <button type="button" class="btn secondary small" data-save-docket="1">${esc(text.saveImage)}</button>
           </div>
@@ -1221,6 +1262,7 @@
 
   function renderEvidenceHtml(round, segs, ctx) {
     const { kind, debrief, selectedSteps } = ctx;
+    const brief = ctx.situation ? "" : round.problem;
     const retort = round.retort?.date === state.dateStr ? round.retort.line : openerRetort(round);
     const cardClass = `evidence-stack${state.justAdvanced && retort ? " just-slid" : ""}`;
     const slip = retort ? `<aside class="retort-slip" aria-label="${zh ? "送审方附言" : "From the submitter"}">${esc(retort)}</aside>` : "";
@@ -1245,7 +1287,7 @@
 
       const dense = segs.length > 4 || segs.some((seg) => seg.text.length > 45);
       return `
-        ${!isOpenerRound(round) && round.problem ? `<p class="evidence-brief">${esc(round.problem)}</p>` : ""}
+        ${!isOpenerRound(round) && brief ? `<p class="evidence-brief">${esc(brief)}</p>` : ""}
         <div class="${cardClass}">
           ${slip}
           <div class="evidence-chat${dense ? " evidence-dense" : ""}"><ol class="segments segments-chat">${items}</ol></div>
@@ -1281,7 +1323,7 @@
       const langLabel = round.code_language || "code";
       const linesLabel = zh ? `${segs.length} 行` : `${segs.length} lines`;
       return `
-        ${round.problem ? `<p class="evidence-brief">${esc(round.problem)}</p>` : ""}
+        ${brief ? `<p class="evidence-brief">${esc(brief)}</p>` : ""}
         <div class="evidence-code">
           <div class="code-bar"><span>${esc(langLabel)}</span><span>${esc(linesLabel)}</span></div>
           <ol class="segments segments-code">${items}</ol>
@@ -1291,7 +1333,7 @@
 
     return `
       <div class="evidence-block ${kind === "math" ? "evidence-math" : ""}">
-        ${round.problem ? `<p class="evidence-brief">${esc(round.problem)}</p>` : ""}
+        ${brief ? `<p class="evidence-brief">${esc(brief)}</p>` : ""}
         <div class="${cardClass}">
           ${slip}
           <div class="evidence-paper"><ol class="segments segments-prose">${items}</ol></div>
@@ -1308,6 +1350,8 @@
     const segs = normalizeSegments(round);
     const light = !debrief && isLightPlay(round);
     const kindLabel = text.evidenceKinds[kind] || domainLabel(round.domain || "math");
+    const inDaily = dailyIds().includes(round.worksheet_id);
+    const situation = inDaily ? state.byId.get(round.worksheet_id)?.situation : "";
     const selectedSteps = new Set((round.selections || []).map((s) => s.step));
     const hitSteps = new Set((debrief && debrief.errors || []).filter((e) => e.found).map((e) => e.step));
     const missedSteps = new Set((debrief && debrief.errors || []).filter((e) => !e.found).map((e) => e.step));
@@ -1318,7 +1362,7 @@
     }
 
     const evidenceHtml = renderEvidenceHtml(round, segs, {
-      kind, debrief, selectedSteps, hitSteps, missedSteps, alarmSteps,
+      kind, debrief, selectedSteps, hitSteps, missedSteps, alarmSteps, situation,
     });
     const afterSheet = debrief
       ? debriefHtml(debrief)
@@ -1327,17 +1371,18 @@
     const helpHtml = zh ? text.judgeSub.split("；").map(esc).join("；<br>") + "。" : esc(text.judgeSub);
 
     return `
-      <div class="play-stage${debrief ? " is-revealed" : ""}">
+      <div class="play-stage${debrief ? " is-revealed" : ""}${situation ? " situational" : ""}">
         <div class="judge-question">
-          <h1 class="judge-q">${esc(text.judgeQ)}</h1>
-          ${dailyIds().includes(round.worksheet_id) ? archivedTicketsHtml() : ""}
-          ${!debrief ? `<p class="judge-sub">${helpHtml}</p>` : ""}
+          <h1 class="judge-q"${situation ? ' id="evidence-title"' : ""}>${esc(situation || text.judgeQ)}</h1>
+          ${inDaily ? archivedTicketsHtml() : ""}
+          ${inDaily && state.review && !debrief ? `<p class="review-notice" role="status">${esc(text.reviewNotice)}</p>` : ""}
+          ${!debrief ? `<p class="judge-sub">${situation ? (zh ? "点可疑的那句，或直接放行。" : "Tap a suspect line, or let it pass.") : helpHtml}</p>` : ""}
         </div>
         <section class="judge-evidence" aria-labelledby="evidence-title">
-          <div class="dossier-head">
+          ${situation ? "" : `<div class="dossier-head">
             <h2 class="dossier-title" id="evidence-title">${esc(round.title)}</h2>
             <span>${esc(kindLabel)}${blind ? ` · ${esc(text.blindPill)}` : ""}</span>
-          </div>
+          </div>`}
           ${!debrief && state.error && !light ? `<p class="error" role="alert">${esc(state.error)}</p>` : ""}
           ${evidenceHtml}
         </section>
@@ -1455,6 +1500,9 @@
     const nextInfo = nextPuzzleTarget();
     const dailyComplete = isDailyComplete();
     const inDaily = dailyIds().includes(round.worksheet_id);
+    const senderStamp = inDaily && !debrief.revealed
+      ? state.review?.[dailyIds().indexOf(round.worksheet_id)]
+      : null;
     const firstError = debrief.errors && debrief.errors[0];
     const everyday = round.domain === "logic";
     const punchline = debrief.explanation
@@ -1526,7 +1574,8 @@
           <p class="verdict-stamp ${tone}">${esc(stamp)}</p>
           ${round.live && !debrief.revealed ? `<p class="score ${tone}">${debrief.score}/100</p>` : ""}
         </div>
-        ${punchline ? `<p class="debrief-punch">${esc(legacyMathDelims(punchline))}</p>` : ""}
+        ${punchline ? `<p class="debrief-punch">${inDaily && debrief.stakes ? `<strong class="debrief-stakes">${esc(debrief.stakes)}</strong> ` : ""}<span>${esc(legacyMathDelims(punchline))}</span></p>` : ""}
+        ${senderStamp ? `<p class="review-result">${esc(text.reviewResult(senderStamp))}</p>` : ""}
         ${compact ? "" : supportingDetails}
         ${docketHtml}
         ${state.shareMessage ? `<p class="share-status" role="status">${esc(state.shareMessage)}</p>` : ""}
@@ -1618,6 +1667,7 @@
     app.querySelectorAll("[data-share-daily]").forEach((btn) => {
       btn.addEventListener("click", () => copyShareCard(true));
     });
+    app.querySelector("[data-copy-review]")?.addEventListener("click", copyReview);
     app.querySelectorAll("[data-share-single]").forEach((btn) => {
       btn.addEventListener("click", () => copyShareCard(false));
     });
@@ -1736,10 +1786,23 @@
     }
   }
 
-  async function copyShareCard(daily) {
-    const baseUrl = location.origin && location.origin !== "null"
+  function shareBaseUrl() {
+    return location.origin && location.origin !== "null"
       ? location.origin + pageDir()
       : (zh ? "https://xmtom111.github.io/redpen/zh/" : "https://xmtom111.github.io/redpen/");
+  }
+
+  function copyReview() {
+    const results = todayResults();
+    const code = RedPenDaily.reviewCode(locale, state.dateStr, state.daily.map((item) => results[item.id]));
+    if (!code) return;
+    const url = new URL(shareBaseUrl());
+    url.searchParams.set("review", code);
+    return copyText(`RedPen · ${zh ? "同审" : "Second look"}\n${url}\n${code}`, false);
+  }
+
+  async function copyShareCard(daily) {
+    const baseUrl = shareBaseUrl();
     let cardText;
     if (daily) {
       const ds = dailyState();
@@ -1763,16 +1826,17 @@
     } else {
       return;
     }
-    state.shareText = cardText;
+    return copyText(cardText);
+  }
+
+  async function copyText(cardText, showPreview = true) {
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(cardText);
-        state.shareMessage = text.copied;
-      } else {
-        state.shareMessage = text.copyFallback;
-      }
+      await navigator.clipboard.writeText(cardText);
+      state.shareMessage = text.copied;
+      state.shareText = showPreview ? cardText : "";
     } catch (_) {
-      state.shareMessage = text.copyFallback;
+      state.shareMessage = "";
+      state.shareText = cardText;
     }
     render();
   }
@@ -2204,7 +2268,7 @@
     }
   }
 
-  boot().catch((err) => {
+  boot().then(listenForReview).catch((err) => {
     app.innerHTML = `<p class="error">${esc(err.message)}</p>`;
   });
 })();

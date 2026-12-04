@@ -1,4 +1,6 @@
 {
+  "situation": "How much paint goes in the cart?",
+  "stakes": "Overrule the shopping list and you could run out mid-coat and have to go back to the store.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "Will the cleaning budget last the year?",
+  "stakes": "Follow that budget and you'll have to pay for two cleanings out of pocket.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

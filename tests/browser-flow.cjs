@@ -8,7 +8,28 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const staticPath = process.env.REDPEN_STATIC_PATH || '/';
 const dailyDate = '2026-01-03T12:00:00';
-const screenshotDir = process.env.REDPEN_MIDLOOP_SCREENSHOTS;
+const screenshotDir = process.env.REDPEN_STICKINESS_SCREENSHOTS;
+const redactEvidence = `
+  .dossier-head, .evidence-brief, .evidence-conclusion,
+  .judge-evidence .segments > li > :is(.seg-btn, .seg-static) > * {
+    visibility: hidden;
+  }
+  .judge-evidence .segments > li,
+  .judge-evidence .segments > li > :is(.seg-btn, .seg-static) {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .judge-evidence .segments > li { position: relative; }
+  .judge-evidence .segments > li::after {
+    content: "";
+    position: absolute;
+    inset: 50% 20% auto 8%;
+    height: .55rem;
+    border-radius: .15rem;
+    background-color: var(--line);
+    transform: translateY(-50%);
+  }
+`;
 const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-root.json')));
 
 (async () => {
@@ -28,29 +49,34 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         } : {});
         await page.clock.install({ time: new Date(new Date(dailyDate).getTime() - 1000) });
         await page.clock.pauseAt(new Date(dailyDate));
-        const shot = async (name, redact = "") => {
+        const shot = async (name, target = page, extraStyles = "") => {
           if (!capture) return;
-          await page.mouse.move(0, 0);
-          await page.screenshot({
-            path: path.join(screenshotDir, `replay-mobile-zh-${name}.png`),
+          await target.mouse.move(0, 0);
+          await target.screenshot({
+            path: path.join(screenshotDir, `stickiness-mobile-zh-${name}.png`),
             animations: 'disabled',
-            style: redact || undefined,
+            style: redactEvidence + extraStyles,
           });
         };
-        const opener = require(`../demo/packs/logic/${lang ? 'zh' : 'en'}/logic-chat-laundry-queue.json`);
-        const hitLine = opener.flaws[0].segment_id;
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.route('https://**', (r) => r.abort());
 
         // 1. First-screen instant play: lands directly on a playable Daily puzzle, no API key wall.
-        await page.goto(`http://127.0.0.1:${port}${port === 18972 ? staticPath : '/'}${lang}`);
+        const home = `http://127.0.0.1:${port}${port === 18972 ? staticPath : '/'}${lang}`;
+        await page.goto(home);
         await page.locator('button.seg-btn[data-seg="1"]').waitFor();
         assert.equal(await page.locator('#live-form').count(), 0, 'API/live form must not block first screen');
         const slots = page.locator('.daily-slot');
         const ids = await slots.evaluateAll((buttons) => buttons.map((button) => button.dataset.dailyId));
         assert.equal(ids.length, 3, 'Daily must show three stamp slots');
-        assert.equal(ids[0], opener.id, 'Pinned day must use a shipped opener');
+        const first = require(`../demo/packs/logic/${lang ? 'zh' : 'en'}/${ids[0]}.json`);
+        const hitLine = first.flaws[0].segment_id;
+        assert.equal(await slots.nth(0).getAttribute('aria-current'), 'step');
+        assert.equal(await page.locator('h1').textContent(), first.situation);
+        assert.doesNotMatch(await page.locator('h1').textContent(), /Does this hold up|这段话站得住脚吗/);
+        assert.equal(await page.locator('.debrief-stakes, .review-notice, .review-result').count(), 0);
+        await shot('first');
         dailyIds ||= ids;
         assert.deepEqual(ids, dailyIds, 'Daily IDs must match across languages and hosts');
         assert.equal(await page.locator('.daily-count, .daily-slot.done, .retort-slip').count(), 0);
@@ -60,6 +86,15 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         await page.locator('.verdict-stamp').waitFor();
         await page.locator(`[data-seg-item="${hitLine}"] .ink-slash-svg`).waitFor();
         assert.equal(await page.locator('.verdict-stamp').textContent(), lang ? '一针见血' : 'Sharp catch');
+        const punch = page.locator('.results-stage > .debrief-punch');
+        assert.equal(await punch.locator(':scope > :first-child').textContent(), first.stakes);
+        assert.ok(await punch.locator('.debrief-stakes + span').textContent());
+        if (capture) await punch.scrollIntoViewIfNeeded();
+        await shot('cost', page, `
+          .results-stage > .debrief-punch > * { display: none; }
+          .results-stage > .debrief-punch::before { content: "现实后果（已遮盖）"; display: block; font-weight: 700; }
+          .results-stage > .debrief-punch::after { content: "事实与推理（已遮盖）"; }
+        `);
         assert.ok(await page.locator('.seg-stamp').count() > 1);
         assert.equal(await page.locator('.score, .accuracy-pill, .choice-drawer').count(), 0);
         assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('redpen:history')).at(-1).score), null);
@@ -82,7 +117,6 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
             return top >= bounds.top && top < bounds.bottom;
           });
         }));
-        await shot('peek', '.judge-evidence { display: none; } .results-stage > .debrief-punch { visibility: hidden; }');
         await page.setViewportSize({ width: 320, height: 667 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         const buttonBounds = await next.evaluateAll((buttons) => buttons.map((btn) => btn.getBoundingClientRect()));
@@ -98,7 +132,6 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
           ? ['这张，别忙着得意。', '换一份。你再下笔。']
           : ["This sheet. Don't get comfortable.", "Another sheet. Let's see your hand."]
         ).includes(await page.locator('.retort-slip').textContent()));
-        await shot('slip', '.dossier-head, .evidence-brief, .evidence-conclusion, .evidence-stack .seg-btn > * { visibility: hidden; }');
         if (capture) {
           await page.setViewportSize({ width: 320, height: 667 });
           assert.ok(await slots.last().evaluate((slot) =>
@@ -125,6 +158,7 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         assert.equal(await page.locator('.ticket-pile').count(), 0);
         const ticketLine = lang ? '请继续。红笔还没盖帽。' : 'Do go on. The pen is still uncapped.';
         assert.equal(await page.locator('.docket-verdict').textContent(), ticketLine);
+        assert.equal(await page.locator('.docket-blind-spot').count(), 0);
         if (capture) await page.locator('.share-card').scrollIntoViewIfNeeded();
 
         // Copy a spoiler-free Daily ticket.
@@ -135,6 +169,64 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         assert.match(shareCard, lang ? /今日红笔 #\d+/ : /RedPen Daily #\d+/);
         assert.ok(shareCard.includes(ticketLine));
         assert.doesNotMatch(shareCard, /Step \d|步骤 \d|\/100|Accuracy|准确度/i);
+
+        await page.evaluate(() => {
+          Object.defineProperty(navigator.clipboard, 'writeText', {
+            value: async (value) => { window.copiedReview = value; },
+          });
+        });
+        await page.locator('[data-copy-review]').click();
+        await page.waitForFunction(() => Boolean(window.copiedReview));
+        await page.locator('.share-status').waitFor();
+        assert.equal(await page.locator('.share-preview').count(), 0);
+        const copied = await page.evaluate(() => window.copiedReview);
+        const [label, reviewUrl, code] = copied.split('\n');
+        assert.equal(label, lang ? 'RedPen · 同审' : 'RedPen · Second look');
+        assert.match(code, /^RP[EZ][0-9A-Z]{5}$/);
+        assert.equal(new URL(reviewUrl).searchParams.get('review'), code);
+        const recipient = await browser.newPage({
+          viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+        });
+        await recipient.clock.setFixedTime(new Date(dailyDate));
+        await recipient.route('https://**', (r) => r.abort());
+        const notice = recipient.locator('.review-notice');
+        const sender = recipient.locator('.review-result');
+        const hold = recipient.locator('[data-act="toggle-clean"]');
+        await recipient.goto(reviewUrl);
+        await notice.waitFor();
+        assert.equal(await notice.textContent(), lang ? '对方递来同审。' : 'Someone sent this for a second look.');
+        assert.equal(await recipient.locator('h1').textContent(), first.situation);
+        assert.equal(await sender.count(), 0);
+        await shot('review', recipient);
+        await hold.click();
+        await sender.waitFor();
+        assert.equal(await sender.textContent(), lang ? '对方这张 · 一针见血' : 'Their verdict · Sharp catch');
+        await recipient.locator('.daily-slot').nth(1).click();
+        await hold.waitFor();
+        assert.equal(await sender.count(), 0);
+        await hold.click();
+        await sender.waitFor();
+        assert.equal(await sender.textContent(), lang ? '对方这张 · 放虎归山' : 'Their verdict · Let it slip');
+
+        await recipient.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+        await recipient.goto(home + '#review=' + code);
+        await recipient.reload();
+        await notice.waitFor();
+        await recipient.goto(home);
+        await recipient.reload();
+        await hold.waitFor();
+        assert.equal(await notice.count(), 0);
+        assert.equal(await recipient.locator('h1').textContent(), first.situation);
+        await recipient.evaluate((value) => {
+          const clipboardData = new DataTransfer();
+          clipboardData.setData('text/plain', value);
+          document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true }));
+        }, copied);
+        await notice.waitFor();
+        assert.equal(await sender.count(), 0);
+        await hold.click();
+        await sender.waitFor();
+        await recipient.close();
 
         const base = page.url().split('#')[0];
         const otherLocale = lang ? base.replace(/zh\/$/, '') : base + 'zh/';
@@ -154,7 +246,7 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         await page.locator('.ticket-pile').waitFor();
         assert.equal(await page.locator('.retort-slip').count(), 0);
 
-        // Pin the capture back to the shipped opener and seed an older completed record.
+        // Seed prior tickets for the archive and completed-day threshold.
         await page.evaluate((locale) => {
           const key = 'redpen:daily:' + locale;
           const daily = JSON.parse(localStorage.getItem(key));
@@ -173,7 +265,6 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         await page.reload();
         await page.locator('.retort-slip').waitFor();
         assert.equal(await page.locator('.retort-slip').textContent(), grudgeLine);
-        await shot('grudge');
         const packs = page.locator('#foot-nav [data-nav="packs"]');
         assert.equal(await packs.textContent(), lang ? '题库' : 'Packs');
         await page.locator('.ticket-pile').click();
@@ -187,9 +278,45 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         assert.match(await visibleTicket.locator('.docket-verdict').textContent(), lang ? /按例归档/ : /Filed as usual/);
         assert.doesNotMatch(await deck.innerText(), /\d|streak|total|连续|累计/i);
         assert.equal(await page.locator('.ticket-pile').textContent(), '');
-        await shot('tickets', '.dossier-head, .evidence-brief, .evidence-conclusion, .evidence-stack .seg-btn > * { visibility: hidden; }');
         await deck.getByRole('button', { name: lang ? '关闭' : 'Close' }).click();
         await deck.waitFor({state: 'hidden'});
+
+        // Reload with one prior day and complete today's docket as the second day.
+        await page.evaluate((locale) => {
+          const key = 'redpen:daily:' + locale;
+          const daily = JSON.parse(localStorage.getItem(key));
+          delete daily.days['2026-01-01'];
+          localStorage.setItem(key, JSON.stringify(daily));
+        }, lang ? 'zh' : 'en');
+        const completeDaily = async () => {
+          for (let i = 0; i < 3; i++) {
+            await slots.nth(i).click();
+            await page.locator('[data-act="toggle-clean"]').click();
+            await page.locator('.verdict-stamp').waitFor();
+          }
+          await page.locator('[data-copy-review]').waitFor();
+        };
+        await page.reload();
+        await completeDaily();
+        assert.equal(await page.locator('.docket-blind-spot').count(), 0);
+        await page.clock.setFixedTime(new Date('2026-01-04T12:00:00'));
+        await page.goto(home);
+        await completeDaily();
+        const mark = page.locator('.docket-blind-spot');
+        assert.equal(await mark.textContent(), lang ? '眼力盲区' : 'Blind spot');
+        assert.doesNotMatch(await page.locator('.share-card').innerText(), /[123]\s*\/\s*3|\d+%/);
+        if (capture) await page.locator('.share-card').scrollIntoViewIfNeeded();
+        await shot('ticket', page, `
+          .results-stage > .debrief-punch > *, .share-card .docket-head > * { display: none; }
+          .results-stage > .debrief-punch::before { content: "点破内容已遮盖"; }
+          .share-card .docket-head::before { content: "RedPen 红笔"; }
+        `);
+        await page.goto(otherLocale);
+        await completeDaily();
+        assert.equal(await mark.count(), 0);
+        await page.clock.setFixedTime(new Date(dailyDate));
+        await page.goto(home);
+        await page.locator('button.seg-btn[data-seg="1"]').waitFor();
 
         // Code remains available as a pack with the same immediate verdict.
         await page.locator('[data-nav="packs"]').click();
@@ -265,6 +392,21 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
         await page.locator('.retort-slip').waitFor();
         assert.equal(await slots.nth(0).locator('.daily-slot-mark').textContent(), lang ? '冤假错案' : 'Alarm');
         assert.equal(await page.locator('.evidence-stack').evaluate((card) => getComputedStyle(card).animationName), 'none');
+
+        await page.clock.setFixedTime(new Date('2026-01-07T12:00:00'));
+        await page.goto(home);
+        await page.reload();
+        await slots.first().waitFor();
+        const cleanIds = await slots.evaluateAll((buttons) => buttons.map((button) => button.dataset.dailyId));
+        const cleanSlot = cleanIds.findIndex((id) =>
+          require(`../demo/packs/logic/${lang ? 'zh' : 'en'}/${id}.json`).kind === 'trick_clean');
+        assert.ok(cleanSlot >= 0);
+        const clean = require(`../demo/packs/logic/${lang ? 'zh' : 'en'}/${cleanIds[cleanSlot]}.json`);
+        await slots.nth(cleanSlot).click();
+        await page.locator('[data-act="toggle-clean"]').click();
+        assert.equal(await punch.locator(':scope > :first-child').textContent(), clean.stakes);
+        assert.ok(await punch.locator('.debrief-stakes + span').textContent());
+        assert.equal(await page.locator('.verdict-stamp').textContent(), lang ? '没上钩' : 'Saw through the bait');
 
         assert.deepEqual(errors, []);
         await page.close();
@@ -356,6 +498,7 @@ const draft = JSON.parse(fs.readFileSync(path.join(root, 'demo/bank/cubic-lost-r
       data.key.clean_final_answer += ' tampered';
       await route.fulfill({ contentType: 'application/json', body: JSON.stringify(data) });
     });
+    await tamper.clock.setFixedTime(new Date(dailyDate));
     await tamper.goto(`http://127.0.0.1:18972${staticPath}zh/`);
     await tamper.locator('button.seg-btn[data-seg="1"]').waitFor();
     const holdBounds = await tamper.locator('[data-act="toggle-clean"]').boundingBox();

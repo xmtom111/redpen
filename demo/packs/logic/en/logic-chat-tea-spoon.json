@@ -1,4 +1,6 @@
 {
+  "situation": "What ended up in each mug?",
+  "stakes": "Reject that comparison and you could pour out and remake drinks over a difference that isn't there.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

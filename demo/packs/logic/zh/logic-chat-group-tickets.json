@@ -1,4 +1,6 @@
 {
+  "situation": "拼票群里，每个人该转多少？",
+  "stakes": "误划这笔分账，群里可能得为算对了的钱重新转账。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

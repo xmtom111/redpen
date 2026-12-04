@@ -1,4 +1,6 @@
 {
+  "situation": "想准点开饭，几点开火？",
+  "stakes": "误改这份时间表，菜可能早早出锅，等人齐了已经凉了。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "这一笔地铁扣款，能说明什么？",
+  "stakes": "错划这条线索，你可能还得跑一趟，去查扣款已经能说明的进站时段。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

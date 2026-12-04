@@ -1,4 +1,6 @@
 {
+  "situation": "骑一趟再回来，赶得上晚饭吗？",
+  "stakes": "按这个时间答应回家，饭桌上的人就得等你。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

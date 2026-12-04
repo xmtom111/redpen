@@ -1,4 +1,6 @@
 {
+  "situation": "The concert and dinner tab is still open",
+  "stakes": "Close the tab here and the friend who fronted the ticket is still out of pocket.",
   "schema_version": 2,
   "id": "logic-dinner-split",
   "domain": "logic",

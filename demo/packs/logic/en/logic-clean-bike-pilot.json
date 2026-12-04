@@ -1,4 +1,6 @@
 {
+  "situation": "The bike-lane trial is up for review",
+  "stakes": "Throw out this finding and the city could set aside a year's worth of usable evidence.",
   "schema_version": 2,
   "id": "logic-clean-bike-pilot",
   "domain": "logic",

@@ -1,4 +1,6 @@
 {
+  "situation": "刷次卧，购物车里放几罐漆？",
+  "stakes": "误改这张购物单，可能刷到一半没漆，还得回店里补买。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

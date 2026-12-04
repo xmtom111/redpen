@@ -1,4 +1,6 @@
 {
+  "situation": "楼下咖啡月卡，能买吗？",
+  "stakes": "照这个数办卡，同样几杯咖啡可能反而多花钱。",
   "schema_version": 2,
   "id": "logic-coffee-pass",
   "domain": "logic",

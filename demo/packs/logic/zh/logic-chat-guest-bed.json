@@ -1,4 +1,6 @@
 {
+  "situation": "换张大床，次卧还好走吗？",
+  "stakes": "照这个尺寸买床，装好后去衣柜的过道会比预想的更窄。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

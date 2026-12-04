@@ -1,4 +1,6 @@
 {
+  "situation": "Should the studio change its class schedule?",
+  "stakes": "Leave the timetable as is and riders may keep paying for classes where they're packed in.",
   "schema_version": 2,
   "id": "logic-studio-average",
   "domain": "logic",

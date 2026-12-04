@@ -1,4 +1,6 @@
 {
+  "situation": "What do you tell the group to send for tickets?",
+  "stakes": "Challenge the split and the group may waste time redoing transfers that were already fair.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

@@ -1,4 +1,6 @@
 {
+  "situation": "两轮打完，成绩怎么记？",
+  "stakes": "错划这个结果，反倒可能把整场的成绩记岔。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

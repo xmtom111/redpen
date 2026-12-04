@@ -1,4 +1,6 @@
 {
+  "situation": "When should you open the door for the movers?",
+  "stakes": "Go by that arrival time and you'll be waiting at the door while the movers are still lugging the sofa upstairs.",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",

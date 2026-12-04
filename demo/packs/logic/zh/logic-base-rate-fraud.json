@@ -1,4 +1,6 @@
 {
+  "situation": "刷卡被拒，这张卡该冻吗？",
+  "stakes": "光凭这条提醒就冻卡，正常买单的人也会被拦住。",
   "schema_version": 2,
   "id": "logic-base-rate-fraud",
   "domain": "logic",

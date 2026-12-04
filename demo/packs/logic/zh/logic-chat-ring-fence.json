@@ -1,4 +1,6 @@
 {
+  "situation": "绕院子拉灯，要买几根桩？",
+  "stakes": "错把这个数划掉，就可能白买一根串灯用不上的桩。",
   "schema_version": 2,
   "domain": "logic",
   "renderer": "prose",
